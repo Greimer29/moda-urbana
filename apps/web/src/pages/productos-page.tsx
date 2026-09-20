@@ -166,9 +166,13 @@ export function ProductosPage() {
             <CardDescription>
               {view === 'folders'
                 ? 'Agrupá productos para encontrarlos más rápido'
-                : meta
-                  ? `${meta.total} producto${meta.total === 1 ? '' : 's'}`
-                  : 'Cargando…'}
+                : view === 'folder'
+                  ? meta
+                    ? `${meta.total} producto${meta.total === 1 ? '' : 's'}`
+                    : 'Cargando…'
+                  : meta
+                    ? `${meta.total} producto${meta.total === 1 ? '' : 's'}. Usá el ícono de carpeta en cada tarjeta para asignar.`
+                    : 'Cargando…'}
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
@@ -303,7 +307,7 @@ export function ProductosPage() {
               ) : products.length === 0 ? (
                 <p className="text-muted-foreground py-8 text-center text-sm">
                   {view === 'folder'
-                    ? 'Esta carpeta no tiene productos. Desde Catálogo usá el ícono de carpeta en la tarjeta.'
+                    ? 'Esta carpeta no tiene productos. Volvé a Catálogo y usá el ícono + carpeta en cada producto.'
                     : 'No hay productos registrados.'}
                 </p>
               ) : (

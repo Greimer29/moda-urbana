@@ -153,21 +153,23 @@ export function CatalogProductCard({
       tabIndex={cardAction ? 0 : undefined}
     >
       {showActions && (onEdit || onDelete || onAddToFolder) ? (
-        <div className="absolute top-2 left-2 z-10 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute top-1.5 left-1.5 z-30 flex gap-1">
           {onAddToFolder ? (
             <Button
               type="button"
               variant="secondary"
               size="icon"
-              className="size-6"
+              className="size-8 border bg-white/95 shadow-sm backdrop-blur-sm"
               title="Agregar a carpeta"
               aria-label="Agregar a carpeta"
               onClick={(e) => {
                 e.stopPropagation()
+                e.preventDefault()
                 onAddToFolder(product)
               }}
+              onPointerDown={(e) => e.stopPropagation()}
             >
-              <FolderPlus className="size-3" />
+              <FolderPlus className="size-4" />
             </Button>
           ) : null}
           {onEdit ? (
@@ -175,13 +177,17 @@ export function CatalogProductCard({
               type="button"
               variant="secondary"
               size="icon"
-              className="size-6"
+              className="size-8 border bg-white/95 shadow-sm backdrop-blur-sm"
+              title="Editar producto"
+              aria-label="Editar producto"
               onClick={(e) => {
                 e.stopPropagation()
+                e.preventDefault()
                 onEdit(product)
               }}
+              onPointerDown={(e) => e.stopPropagation()}
             >
-              <Pencil className="size-3" />
+              <Pencil className="size-4" />
             </Button>
           ) : null}
           {onDelete ? (
@@ -189,13 +195,17 @@ export function CatalogProductCard({
               type="button"
               variant="secondary"
               size="icon"
-              className="size-6"
+              className="size-8 border bg-white/95 shadow-sm backdrop-blur-sm"
+              title="Eliminar producto"
+              aria-label="Eliminar producto"
               onClick={(e) => {
                 e.stopPropagation()
+                e.preventDefault()
                 onDelete(product)
               }}
+              onPointerDown={(e) => e.stopPropagation()}
             >
-              <Trash2 className="size-3" />
+              <Trash2 className="size-4" />
             </Button>
           ) : null}
         </div>
