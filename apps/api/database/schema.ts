@@ -482,6 +482,36 @@ export class OrderSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class ProductFolderItemSchema extends BaseModel {
+  static $columns = ['catalogProductId', 'createdAt', 'id', 'productFolderId', 'updatedAt'] as const
+  $columns = ProductFolderItemSchema.$columns
+  @column()
+  declare catalogProductId: bigint | number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare productFolderId: bigint | number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class ProductFolderSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'name', 'sortOrder', 'updatedAt'] as const
+  $columns = ProductFolderSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare name: string
+  @column()
+  declare sortOrder: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class ProductInventoryMovementSchema extends BaseModel {
   static $columns = ['catalogProductId', 'createdAt', 'id', 'note', 'orderId', 'purchaseItemId', 'quantity', 'saleId', 'type'] as const
   $columns = ProductInventoryMovementSchema.$columns
@@ -665,6 +695,29 @@ export class SaleSchema extends BaseModel {
   declare updatedAt: DateTime
   @column()
   declare usdRate: string | null
+}
+
+export class SalesShiftSchema extends BaseModel {
+  static $columns = ['closedAt', 'closedByUserId', 'createdAt', 'id', 'notes', 'openedAt', 'openedByUserId', 'status', 'updatedAt'] as const
+  $columns = SalesShiftSchema.$columns
+  @column.dateTime()
+  declare closedAt: DateTime | null
+  @column()
+  declare closedByUserId: bigint | number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: bigint | number
+  @column()
+  declare notes: string | null
+  @column.dateTime()
+  declare openedAt: DateTime
+  @column()
+  declare openedByUserId: bigint | number
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 }
 
 export class SupplierPaymentSchema extends BaseModel {

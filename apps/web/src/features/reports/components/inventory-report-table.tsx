@@ -18,6 +18,15 @@ function formatQty(value: string) {
   return Number.isInteger(num) ? String(num) : num.toLocaleString('es-VE', { maximumFractionDigits: 3 })
 }
 
+function itemValuedUsd(product: InventoryReportProduct): number | null {
+  if (product.cost_usd == null || String(product.cost_usd).trim() === '') return null
+  const cost = Number(product.cost_usd)
+  if (!Number.isFinite(cost) || cost <= 0) return null
+  const qty = Number(product.total_quantity)
+  if (!Number.isFinite(qty)) return null
+  return cost * qty
+}
+
 function itemKind(product: InventoryReportProduct) {
   return product.kind ?? 'product'
 }
@@ -56,7 +65,9 @@ export function InventoryReportTable({ products }: InventoryReportTableProps) {
     return (
       <div className={cn(reportUi.panel, 'px-5 py-12 text-center')}>
         <Package className="mx-auto mb-3 size-8 text-neutral-300" />
-        <p className={reportUi.body}>No hay productos ni materiales que coincidan con los filtros.</p>
+        <p className={reportUi.body}>
+          No hay productos ni materiales que coincidan con los filtros.
+        </p>
       </div>
     )
   }
@@ -64,7 +75,7 @@ export function InventoryReportTable({ products }: InventoryReportTableProps) {
   return (
     <div className={cn(reportUi.panel, 'overflow-hidden')}>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[900px] text-sm">
           <thead>
             <tr className="border-b border-neutral-200 bg-neutral-50 text-left">
               <th className="px-4 py-3 font-medium">Código / Imagen</th>
@@ -75,6 +86,7 @@ export function InventoryReportTable({ products }: InventoryReportTableProps) {
               <th className="px-4 py-3 font-medium">Unidad</th>
               <th className="px-4 py-3 font-medium text-right">Precio</th>
               <th className="px-4 py-3 font-medium text-right">Costo</th>
+              <th className="px-4 py-3 font-medium text-right">Valorizado</th>
             </tr>
           </thead>
           <tbody>
@@ -156,7 +168,15 @@ export function InventoryReportTable({ products }: InventoryReportTableProps) {
                           {formatFromUsd(Number(product.sale_price_usd))}
                         </td>
                         <td className="px-4 py-3 align-top text-right tabular-nums" rowSpan={lineCount}>
-                          {product.cost_usd ? formatFromUsd(Number(product.cost_usd)) : '—'}
+                          {product.cost_usd && Number(product.cost_usd) > 0
+                            ? formatFromUsd(Number(product.cost_usd))
+                            : '—'}
+                        </td>
+                        <td className="px-4 py-3 align-top text-right tabular-nums" rowSpan={lineCount}>
+                          {(() => {
+                            const valued = itemValuedUsd(product)
+                            return valued == null ? '—' : formatFromUsd(valued)
+                          })()}
                         </td>
                       </>
                     ) : null}

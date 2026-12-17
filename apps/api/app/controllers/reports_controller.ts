@@ -133,6 +133,7 @@ export default class ReportsController {
 
     return serialize({
       products: result.products,
+      summary: result.summary,
       meta: result.meta,
     })
   }

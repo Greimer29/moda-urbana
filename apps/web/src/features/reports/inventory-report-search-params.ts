@@ -6,6 +6,7 @@ export type InventoryReportFilterState = {
   activeOnly: boolean
   lowStock: boolean
   hideZero: boolean
+  withoutCost: boolean
   sortBy: NonNullable<InventoryReportParams['sort_by']>
   sortDir: NonNullable<InventoryReportParams['sort_dir']>
   page: number
@@ -18,6 +19,7 @@ export function defaultInventoryFilterState(): InventoryReportFilterState {
     activeOnly: true,
     lowStock: false,
     hideZero: false,
+    withoutCost: false,
     sortBy: 'id',
     sortDir: 'asc',
     page: 1,
@@ -33,6 +35,7 @@ export function parseInventoryFiltersFromSearchParams(
     activeOnly: searchParams.get('inv_active') !== '0',
     lowStock: searchParams.get('inv_low_stock') === '1',
     hideZero: searchParams.get('inv_hide_zero') === '1',
+    withoutCost: searchParams.get('inv_without_cost') === '1',
     sortBy: (searchParams.get('inv_sort_by') as InventoryReportFilterState['sortBy']) ?? 'id',
     sortDir: (searchParams.get('inv_sort_dir') as InventoryReportFilterState['sortDir']) ?? 'asc',
     page: Number(searchParams.get('inv_page') ?? '1') || 1,
@@ -53,6 +56,7 @@ export function applyInventoryFiltersToSearchParams(
   setOrDelete('inv_active', filters.activeOnly ? null : '0')
   setOrDelete('inv_low_stock', filters.lowStock ? '1' : null)
   setOrDelete('inv_hide_zero', filters.hideZero ? '1' : null)
+  setOrDelete('inv_without_cost', filters.withoutCost ? '1' : null)
   setOrDelete('inv_sort_by', filters.sortBy === 'id' ? null : filters.sortBy)
   setOrDelete('inv_sort_dir', filters.sortDir === 'asc' ? null : filters.sortDir)
   setOrDelete('inv_page', filters.page > 1 ? String(filters.page) : null)
@@ -77,6 +81,7 @@ export function inventoryFiltersToQueryParams(
     active: filters.activeOnly ? true : undefined,
     low_stock: filters.lowStock || undefined,
     hide_zero: filters.hideZero || undefined,
+    without_cost: filters.withoutCost || undefined,
     sort_by: filters.sortBy,
     sort_dir: filters.sortDir,
     page: filters.page,
@@ -98,6 +103,7 @@ export function inventoryFilterSummary(filters: InventoryReportFilterState): str
   if (filters.activeOnly) parts.push('Solo activos')
   if (filters.lowStock) parts.push('Solo bajo stock')
   if (filters.hideZero) parts.push('Ocultar sin stock')
+  if (filters.withoutCost) parts.push('Solo sin costo')
   parts.push(`Orden: ${filters.sortBy} ${filters.sortDir}`)
 
   return parts.join(' · ')

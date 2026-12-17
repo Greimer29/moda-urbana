@@ -153,7 +153,18 @@ async function downloadGroupedInventoryWorkbook(
 ) {
   const ExcelJS = await loadExcelJS()
   const workbook = new ExcelJS.Workbook()
-  const headers = ['Código', 'Tipo', 'Descripción', 'Talla', 'Cantidad', 'Unidad', 'Precio', 'Costo', 'Categoría']
+  const headers = [
+    'Código',
+    'Tipo',
+    'Descripción',
+    'Talla',
+    'Cantidad',
+    'Unidad',
+    'Precio',
+    'Costo',
+    'Valorizado',
+    'Categoría',
+  ]
 
   const sheet = workbook.addWorksheet('Inventario', {
     pageSetup: {
@@ -189,6 +200,7 @@ async function downloadGroupedInventoryWorkbook(
   sheet.getColumn(7).width = 14
   sheet.getColumn(8).width = 14
   sheet.getColumn(9).width = 14
+  sheet.getColumn(10).width = 14
 
   let currentRow = headerRowIndex + 1
 
@@ -197,6 +209,10 @@ async function downloadGroupedInventoryWorkbook(
     const unitLabel = productSaleUnitAbrev(product.sale_unit)
     const startRow = currentRow
     const endRow = currentRow + lineCount - 1
+    const costNum = product.cost_usd == null ? NaN : Number(product.cost_usd)
+    const qtyNum = Number(product.total_quantity)
+    const valuedUsd =
+      Number.isFinite(costNum) && costNum > 0 && Number.isFinite(qtyNum) ? costNum * qtyNum : null
 
     const descriptionLines = [product.description, product.category]
     if (product.has_sizes && lineCount > 1) {
@@ -210,6 +226,7 @@ async function downloadGroupedInventoryWorkbook(
       sheet.mergeCells(startRow, 7, endRow, 7)
       sheet.mergeCells(startRow, 8, endRow, 8)
       sheet.mergeCells(startRow, 9, endRow, 9)
+      sheet.mergeCells(startRow, 10, endRow, 10)
     }
 
     product.lines.forEach((line, lineIndex) => {
@@ -234,10 +251,15 @@ async function downloadGroupedInventoryWorkbook(
         styleCell(priceCell, { merged: lineCount > 1 })
 
         const costCell = row.getCell(8)
-        costCell.value = product.cost_usd ? formatMoney(product.cost_usd) : '—'
+        costCell.value =
+          product.cost_usd && Number(product.cost_usd) > 0 ? formatMoney(product.cost_usd) : '—'
         styleCell(costCell, { merged: lineCount > 1 })
 
-        const categoryCell = row.getCell(9)
+        const valuedCell = row.getCell(9)
+        valuedCell.value = valuedUsd == null ? '—' : formatMoney(String(valuedUsd))
+        styleCell(valuedCell, { merged: lineCount > 1 })
+
+        const categoryCell = row.getCell(10)
         categoryCell.value = product.category
         styleCell(categoryCell, { merged: lineCount > 1 })
       }

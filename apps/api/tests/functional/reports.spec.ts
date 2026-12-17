@@ -902,6 +902,59 @@ test.group('Inventory Reports API', (group) => {
     await seedAdminUser()
   })
 
+  test('GET /api/v1/reports/inventory returns valued summary and without_cost filter', async ({
+    client,
+    assert,
+  }) => {
+    const user = await User.findByOrFail('email', TEST_EMAIL)
+
+    await CatalogProduct.create({
+      name: 'Con Costo',
+      category: 'Calzado',
+      saleUnit: 'PAR',
+      salePriceUsd: '80.0000',
+      costUsd: '20.0000',
+      stockQuantity: '3.000',
+      minimumStock: '0.000',
+      active: true,
+    })
+
+    await CatalogProduct.create({
+      name: 'Sin Costo',
+      category: 'Calzado',
+      saleUnit: 'PAR',
+      salePriceUsd: '50.0000',
+      stockQuantity: '2.000',
+      minimumStock: '0.000',
+      active: true,
+    })
+
+    const response = await client.get('/api/v1/reports/inventory').loginAs(user)
+    response.assertStatus(200)
+
+    const summary = response.body().data.summary as {
+      valued_inventory_usd: string
+      without_cost_count: number
+      valued_items_count: number
+    }
+
+    assert.equal(Number(summary.valued_inventory_usd), 60)
+    assert.equal(summary.valued_items_count, 1)
+    assert.equal(summary.without_cost_count, 1)
+
+    const withoutCost = await client
+      .get('/api/v1/reports/inventory')
+      .qs({ without_cost: true })
+      .loginAs(user)
+
+    withoutCost.assertStatus(200)
+    const products = withoutCost.body().data.products as Array<{ description: string }>
+    assert.lengthOf(products, 1)
+    assert.equal(products[0].description, 'Sin Costo')
+    assert.equal(withoutCost.body().data.summary.without_cost_count, 1)
+    assert.equal(Number(withoutCost.body().data.summary.valued_inventory_usd), 60)
+  })
+
   test('GET /api/v1/reports/inventory returns grouped products with size lines', async ({
     client,
     assert,

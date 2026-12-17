@@ -44,12 +44,19 @@ export type InventoryReportMeta = {
   last_page: number
 }
 
+export type InventoryReportSummary = {
+  valued_inventory_usd: string
+  without_cost_count: number
+  valued_items_count: number
+}
+
 export type InventoryReportParams = {
   search?: string
   category?: string
   active?: boolean
   low_stock?: boolean
   hide_zero?: boolean
+  without_cost?: boolean
   sort_by?: 'id' | 'name' | 'sale_price' | 'quantity'
   sort_dir?: 'asc' | 'desc'
   page?: number
@@ -60,6 +67,7 @@ export type InventoryReportParams = {
 export type InventoryReportResponse = {
   data: {
     products: InventoryReportProduct[]
+    summary: InventoryReportSummary
     meta: InventoryReportMeta
   }
 }

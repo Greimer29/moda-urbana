@@ -6,6 +6,7 @@ import { useActiveCategoriesQuery } from '@/features/categories/hooks/use-catego
 import { useDisplayCurrency } from '@/features/currencies/context/display-currency-context'
 import { InventoryReportFilters } from '@/features/reports/components/inventory-report-filters'
 import { InventoryReportTable } from '@/features/reports/components/inventory-report-table'
+import { InventoryWithoutCostDialog } from '@/features/reports/components/inventory-without-cost-dialog'
 import { useInventoryReportQuery } from '@/features/reports/hooks/use-inventory-report'
 import {
   applyInventoryFiltersToSearchParams,
@@ -22,20 +23,27 @@ export function InventoryReportPanel() {
   const { formatFromUsd } = useDisplayCurrency()
   const [searchParams, setSearchParams] = useSearchParams()
   const [exporting, setExporting] = useState(false)
+  const [withoutCostOpen, setWithoutCostOpen] = useState(false)
 
   const filters = useMemo(
     () => parseInventoryFiltersFromSearchParams(searchParams),
     [searchParams]
   )
 
-  const queryParams = useMemo(() => inventoryFiltersToQueryParams(filters), [filters])
+  const queryParams = useMemo(
+    () => inventoryFiltersToQueryParams({ ...filters, withoutCost: false }),
+    [filters]
+  )
 
   const { data, isLoading, isError, error } = useInventoryReportQuery(queryParams)
   const { data: categories = [] } = useActiveCategoriesQuery()
 
   const syncFilters = useCallback(
     (nextFilters: typeof filters) => {
-      const params = applyInventoryFiltersToSearchParams(new URLSearchParams(searchParams), nextFilters)
+      const params = applyInventoryFiltersToSearchParams(new URLSearchParams(searchParams), {
+        ...nextFilters,
+        withoutCost: false,
+      })
       params.set('vista', 'inventario')
       setSearchParams(params, { replace: true })
     },
@@ -46,12 +54,25 @@ export function InventoryReportPanel() {
     setExporting(true)
     try {
       const exportData = await getInventoryReport({ ...queryParams, export: true, page: 1 })
+      const valuedLabel = exportData.summary
+        ? `Valorizado: ${formatFromUsd(Number(exportData.summary.valued_inventory_usd))}`
+        : null
+      const withoutCostLabel =
+        exportData.summary && exportData.summary.without_cost_count > 0
+          ? `Sin costo: ${exportData.summary.without_cost_count}`
+          : null
+      const summaryParts = [
+        inventoryFilterSummary({ ...filters, withoutCost: false }),
+        valuedLabel,
+        withoutCostLabel,
+      ].filter(Boolean)
+
       const { exportInventorySnapshotExcel } = await import(
         '@/features/reports/utils/export-inventory-excel'
       )
       await exportInventorySnapshotExcel(
         exportData.products,
-        inventoryFilterSummary(filters),
+        summaryParts.join(' · '),
         (amount) => formatFromUsd(Number(amount ?? 0))
       )
     } finally {
@@ -60,14 +81,43 @@ export function InventoryReportPanel() {
   }
 
   const meta = data?.meta
+  const summary = data?.summary
+  const withoutCostCount = summary?.without_cost_count ?? 0
 
   return (
     <div className="space-y-5 md:space-y-6">
       <InventoryReportFilters
-        filters={filters}
+        filters={{ ...filters, withoutCost: false }}
         categories={categories}
         onFiltersChange={syncFilters}
       />
+
+      {summary ? (
+        <div className={cn(reportUi.metricCard, 'relative cursor-default pb-12')}>
+          <p className={reportUi.chip}>Inventario valorizado</p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900">
+            {formatFromUsd(Number(summary.valued_inventory_usd))}
+          </p>
+          <p className={cn(reportUi.muted, 'mt-1')}>
+            {summary.valued_items_count} ítem
+            {summary.valued_items_count === 1 ? '' : 's'} con costo × existencia
+          </p>
+
+          {withoutCostCount > 0 ? (
+            <button
+              type="button"
+              className="absolute bottom-4 left-5 text-left text-sm font-medium text-amber-700 underline-offset-2 hover:underline"
+              onClick={() => setWithoutCostOpen(true)}
+            >
+              {withoutCostCount} sin costo registrado →
+            </button>
+          ) : (
+            <p className="absolute bottom-4 left-5 text-sm text-neutral-400">
+              Todos los ítems tienen costo
+            </p>
+          )}
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className={reportUi.muted}>
@@ -129,6 +179,12 @@ export function InventoryReportPanel() {
           ) : null}
         </>
       )}
+
+      <InventoryWithoutCostDialog
+        open={withoutCostOpen}
+        onOpenChange={setWithoutCostOpen}
+        filters={filters}
+      />
     </div>
   )
 }

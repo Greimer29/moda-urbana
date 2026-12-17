@@ -14,6 +14,7 @@ function buildInventoryQueryParams(params: InventoryReportParams) {
   if (params.active !== undefined) search.set('active', String(params.active))
   if (params.low_stock) search.set('low_stock', 'true')
   if (params.hide_zero) search.set('hide_zero', 'true')
+  if (params.without_cost) search.set('without_cost', 'true')
   if (params.sort_by) search.set('sort_by', params.sort_by)
   if (params.sort_dir) search.set('sort_dir', params.sort_dir)
   if (params.page) search.set('page', String(params.page))

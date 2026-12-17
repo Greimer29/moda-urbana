@@ -53,11 +53,18 @@ export type InventoryReportFilters = {
   active?: boolean
   low_stock?: boolean
   hide_zero?: boolean
+  without_cost?: boolean
   sort_by?: 'id' | 'name' | 'sale_price' | 'quantity'
   sort_dir?: 'asc' | 'desc'
   page?: number
   per_page?: number
   export?: boolean
+}
+
+export type InventoryReportSummary = {
+  valued_inventory_usd: string
+  without_cost_count: number
+  valued_items_count: number
 }
 
 export type InventoryMovementsFilters = {
@@ -152,6 +159,13 @@ export default class InventoryReportService {
     }
 
     groups.push(...materials)
+
+    const summary = this.buildSummary(groups)
+
+    if (filters.without_cost) {
+      groups = groups.filter((item) => !this.hasRegisteredCost(item.cost_usd))
+    }
+
     groups = this.sortProducts(groups, filters.sort_by ?? 'id', filters.sort_dir ?? 'asc')
 
     const page = filters.page ?? 1
@@ -164,12 +178,53 @@ export default class InventoryReportService {
 
     return {
       products: data,
+      summary,
       meta: {
         total,
         per_page: perPage,
         current_page: currentPage,
         last_page: lastPage,
       },
+    }
+  }
+
+  private parseRegisteredCost(cost: string | null | undefined): number | null {
+    if (cost == null || String(cost).trim() === '') {
+      return null
+    }
+
+    const value = Number(cost)
+    if (!Number.isFinite(value) || value <= 0) {
+      return null
+    }
+
+    return value
+  }
+
+  private hasRegisteredCost(cost: string | null | undefined): boolean {
+    return this.parseRegisteredCost(cost) !== null
+  }
+
+  private buildSummary(groups: InventoryReportProduct[]): InventoryReportSummary {
+    let valuedInventory = 0
+    let valuedItemsCount = 0
+    let withoutCostCount = 0
+
+    for (const item of groups) {
+      const cost = this.parseRegisteredCost(item.cost_usd)
+      if (cost === null) {
+        withoutCostCount += 1
+        continue
+      }
+
+      valuedItemsCount += 1
+      valuedInventory += cost * Number(item.total_quantity)
+    }
+
+    return {
+      valued_inventory_usd: valuedInventory.toFixed(4),
+      without_cost_count: withoutCostCount,
+      valued_items_count: valuedItemsCount,
     }
   }
 
@@ -384,7 +439,15 @@ export default class InventoryReportService {
         image_path: row.image_path ?? row.imagePath ?? null,
         description: String(row.name ?? ''),
         sale_price_usd: String(row.sale_price_usd ?? row.salePriceUsd ?? '0'),
-        cost_usd: row.last_purchase_price_usd ?? row.lastPurchasePriceUsd ?? row.reference_cost_usd ?? null,
+        cost_usd: (() => {
+          const raw =
+            row.last_purchase_price_usd ??
+            row.lastPurchasePriceUsd ??
+            row.reference_cost_usd ??
+            row.referenceCostUsd ??
+            null
+          return raw == null || String(raw).trim() === '' ? null : String(raw)
+        })(),
         sale_unit: String(row.unit ?? 'UND'),
         category: MATERIAL_CATEGORY_LABELS[category] ?? category,
         stock_source: 'manual',

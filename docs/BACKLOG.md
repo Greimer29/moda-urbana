@@ -158,6 +158,19 @@ Cada solicitud nueva pasa por estos pasos:
   - Sin subcarpetas.
   - Un producto puede estar en varias carpetas.
 
+### 013 — Inventario valorizado + ítems sin costo
+
+- **Fecha:** 2026-12-17
+- **Origen:** dueño (autorización explícita fuera de Mes 1)
+- **Descripción:** En el reporte de inventario mostrar el total valorizado (`costo × existencia`) de productos y materiales; y un enlace/filtro a ítems sin costo registrado.
+- **Evaluación:** necesidad operativa para conocer valor de stock y completar costos faltantes.
+- **Decisión:** `EN_CICLO_ACTIVO` (implementación autorizada).
+- **Estado:** Implementado
+- **Acuerdos:**
+  - Incluye productos y materiales.
+  - “Sin costo” = costo nulo, vacío o ≤ 0.
+  - Una sola card de inventario valorizado; enlace inferior izquierdo abre tabla de ítems sin costo con botón Editar (reutiliza formularios de producto/material).
+
 ---
 
 ## Plantilla para nuevos items

@@ -39,6 +39,7 @@ export const inventoryReportValidator = vine.create({
   active: vine.boolean().optional(),
   low_stock: vine.boolean().optional(),
   hide_zero: vine.boolean().optional(),
+  without_cost: vine.boolean().optional(),
   sort_by: vine.enum(['id', 'name', 'sale_price', 'quantity']).optional(),
   sort_dir: vine.enum(['asc', 'desc']).optional(),
   page: vine.number().min(1).optional(),
