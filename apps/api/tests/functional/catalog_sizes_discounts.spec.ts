@@ -52,18 +52,21 @@ test.group('Catalog sizes and sale discounts', (group) => {
   }) => {
     const user = await User.findByOrFail('email', TEST_EMAIL)
 
-    const response = await client.post('/api/v1/catalog-products').loginAs(user).json({
-      name: 'Zapato Demo',
-      brand: 'Nike',
-      product_model: 'Air',
-      category: 'Calzado',
-      sale_price_usd: 50,
-      cost_usd: 20,
-      sizes: [
-        { size: '12', stock_quantity: 10 },
-        { size: '14', stock_quantity: 1 },
-      ],
-    })
+    const response = await client
+      .post('/api/v1/catalog-products')
+      .loginAs(user)
+      .json({
+        name: 'Zapato Demo',
+        brand: 'Nike',
+        product_model: 'Air',
+        category: 'Calzado',
+        sale_price_usd: 50,
+        cost_usd: 20,
+        sizes: [
+          { size: '12', stock_quantity: 10 },
+          { size: '14', stock_quantity: 1 },
+        ],
+      })
 
     response.assertStatus(200)
     const product = response.body().data.catalog_product
@@ -131,23 +134,26 @@ test.group('Catalog sizes and sale discounts', (group) => {
       stockQuantity: '1.0000',
     })
 
-    const createOrder = await client.post('/api/v1/orders').loginAs(user).json({
-      customer_id: Number(customer.id),
-      modality: 'CORPORATE',
-      description: 'Venta zapato',
-      total_quantity: 2,
-      order_date: '2026-08-09',
-      notes: 'Nota factura demo',
-      lines: [
-        {
-          catalog_product_id: Number(product.id),
-          catalog_product_size_id: Number(size12.id),
-          quantity: 2,
-          unit_price_usd: 80,
-          notes: 'Nota línea demo',
-        },
-      ],
-    })
+    const createOrder = await client
+      .post('/api/v1/orders')
+      .loginAs(user)
+      .json({
+        customer_id: Number(customer.id),
+        modality: 'CORPORATE',
+        description: 'Venta zapato',
+        total_quantity: 2,
+        order_date: '2026-08-09',
+        notes: 'Nota factura demo',
+        lines: [
+          {
+            catalog_product_id: Number(product.id),
+            catalog_product_size_id: Number(size12.id),
+            quantity: 2,
+            unit_price_usd: 80,
+            notes: 'Nota línea demo',
+          },
+        ],
+      })
 
     createOrder.assertStatus(200)
     const orderId = createOrder.body().data.order.id as number
@@ -203,28 +209,28 @@ test.group('Catalog sizes and sale discounts', (group) => {
       active: true,
     })
 
-    const createOrder = await client.post('/api/v1/orders').loginAs(user).json({
-      customer_id: Number(customer.id),
-      modality: 'CORPORATE',
-      description: 'Venta con aumento',
-      total_quantity: 1,
-      order_date: '2026-08-09',
-      lines: [
-        {
-          catalog_product_id: Number(product.id),
-          quantity: 1,
-          unit_price_usd: 60,
-        },
-      ],
-    })
+    const createOrder = await client
+      .post('/api/v1/orders')
+      .loginAs(user)
+      .json({
+        customer_id: Number(customer.id),
+        modality: 'CORPORATE',
+        description: 'Venta con aumento',
+        total_quantity: 1,
+        order_date: '2026-08-09',
+        lines: [
+          {
+            catalog_product_id: Number(product.id),
+            quantity: 1,
+            unit_price_usd: 60,
+          },
+        ],
+      })
 
     createOrder.assertStatus(200)
     const orderId = createOrder.body().data.order.id as number
     const line = await OrderLine.query().where('orderId', orderId).firstOrFail()
-    assert.equal(
-      line.notes,
-      'Ajuste de precio: aumento de 10,00 USD (lista 50,00 → 60,00)'
-    )
+    assert.equal(line.notes, 'Ajuste de precio: aumento de 10,00 USD (lista 50,00 → 60,00)')
   })
 
   test('product without sizes still sells with catalog price', async ({ client, assert }) => {
@@ -245,14 +251,17 @@ test.group('Catalog sizes and sale discounts', (group) => {
       active: true,
     })
 
-    const createOrder = await client.post('/api/v1/orders').loginAs(user).json({
-      customer_id: Number(customer.id),
-      modality: 'CORPORATE',
-      description: 'Venta simple',
-      total_quantity: 1,
-      order_date: DateTime.now().toISODate(),
-      lines: [{ catalog_product_id: Number(product.id), quantity: 1 }],
-    })
+    const createOrder = await client
+      .post('/api/v1/orders')
+      .loginAs(user)
+      .json({
+        customer_id: Number(customer.id),
+        modality: 'CORPORATE',
+        description: 'Venta simple',
+        total_quantity: 1,
+        order_date: DateTime.now().toISODate(),
+        lines: [{ catalog_product_id: Number(product.id), quantity: 1 }],
+      })
 
     createOrder.assertStatus(200)
     const orderId = createOrder.body().data.order.id as number
@@ -282,14 +291,17 @@ test.group('Catalog sizes and sale discounts', (group) => {
       active: true,
     })
 
-    const createOrder = await client.post('/api/v1/orders').loginAs(user).json({
-      customer_id: Number(customer.id),
-      modality: 'CORPORATE',
-      description: 'Venta update precio',
-      total_quantity: 1,
-      order_date: '2026-08-09',
-      lines: [{ catalog_product_id: Number(product.id), quantity: 1, notes: 'Prioritario' }],
-    })
+    const createOrder = await client
+      .post('/api/v1/orders')
+      .loginAs(user)
+      .json({
+        customer_id: Number(customer.id),
+        modality: 'CORPORATE',
+        description: 'Venta update precio',
+        total_quantity: 1,
+        order_date: '2026-08-09',
+        lines: [{ catalog_product_id: Number(product.id), quantity: 1, notes: 'Prioritario' }],
+      })
 
     createOrder.assertStatus(200)
     const orderId = createOrder.body().data.order.id as number

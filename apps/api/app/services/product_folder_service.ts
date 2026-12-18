@@ -19,9 +19,7 @@ export type ProductFolderUpdateInput = {
 
 export default class ProductFolderService {
   async listar() {
-    const folders = await ProductFolder.query()
-      .orderBy('sort_order', 'asc')
-      .orderBy('name', 'asc')
+    const folders = await ProductFolder.query().orderBy('sort_order', 'asc').orderBy('name', 'asc')
 
     const counts = await db
       .from('product_folder_items')

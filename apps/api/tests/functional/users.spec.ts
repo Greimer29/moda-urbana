@@ -215,10 +215,7 @@ test.group('Users API', (group) => {
 
     const vendor = await User.findByOrFail('email', 'vendedor@hebra.local')
 
-    const listResponse = await client
-      .get('/api/v1/currencies')
-      .qs({ active: true })
-      .loginAs(vendor)
+    const listResponse = await client.get('/api/v1/currencies').qs({ active: true }).loginAs(vendor)
 
     listResponse.assertStatus(200)
     const listBody = listResponse.body() as {
@@ -278,16 +275,13 @@ test.group('Users API', (group) => {
       'customers.edit',
     ]
 
-    const response = await client
-      .post('/api/v1/users')
-      .loginAs(admin)
-      .json({
-        name: 'Vendedor Sin Compras',
-        email: 'vendedor-sin-compras@hebra.local',
-        password: 'password123',
-        role: 'OPERATOR',
-        permissions: vendedorPermissions,
-      })
+    const response = await client.post('/api/v1/users').loginAs(admin).json({
+      name: 'Vendedor Sin Compras',
+      email: 'vendedor-sin-compras@hebra.local',
+      password: 'password123',
+      role: 'OPERATOR',
+      permissions: vendedorPermissions,
+    })
 
     response.assertStatus(200)
     const permissions = response.body().data.user.permissions as string[]

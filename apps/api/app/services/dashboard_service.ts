@@ -3,11 +3,7 @@ import CurrencyService from '#services/currency_service'
 import CatalogProductStockService from '#services/catalog_product_stock_service'
 import SalesShiftService from '#services/sales_shift_service'
 import CatalogProduct from '#models/catalog_product'
-import {
-  currentMonthRange,
-  nowInAppZone,
-  todayIsoDate,
-} from '#utils/app_timezone'
+import { currentMonthRange, nowInAppZone, todayIsoDate } from '#utils/app_timezone'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import {
@@ -429,6 +425,7 @@ export default class DashboardService {
       .join('order_lines', 'order_lines.order_id', 'orders.id')
       .whereIn('orders.status', [...SALE_STATUSES])
       .where('orders.sales_shift_id', shiftId)
+      .where('orders.order_date', todayIsoDate())
       .select(
         db.raw('COALESCE(SUM(order_lines.quantity - order_lines.returned_quantity), 0) as qty'),
         db.raw(
@@ -470,6 +467,7 @@ export default class DashboardService {
       .leftJoin('order_lines', 'order_lines.order_id', 'orders.id')
       .whereIn('orders.status', [...SALE_STATUSES])
       .where('orders.sales_shift_id', shiftId)
+      .where('orders.order_date', todayIsoDate())
       .whereNull('order_lines.id')
 
     if (paymentType) {
@@ -497,6 +495,7 @@ export default class DashboardService {
       .leftJoin('order_lines', 'order_lines.order_id', 'orders.id')
       .whereIn('orders.status', [...SALE_STATUSES])
       .where('orders.sales_shift_id', shiftId)
+      .where('orders.order_date', todayIsoDate())
       .whereNull('order_lines.id')
       .where('orders.payment_type', 'CREDIT')
       .count('orders.id as total')
@@ -556,6 +555,7 @@ export default class DashboardService {
       .join('catalog_products', 'catalog_products.id', 'order_lines.catalog_product_id')
       .whereIn('orders.status', [...SALE_STATUSES])
       .where('orders.sales_shift_id', shiftId)
+      .where('orders.order_date', todayIsoDate())
       .whereNotNull('order_lines.catalog_product_id')
       .groupBy(
         'catalog_products.id',
@@ -702,6 +702,7 @@ export default class DashboardService {
       .join('catalog_products', 'catalog_products.id', 'order_lines.catalog_product_id')
       .whereIn('orders.status', [...SALE_STATUSES])
       .where('orders.sales_shift_id', shiftId)
+      .where('orders.order_date', todayIsoDate())
       .select(
         db.raw(
           'COALESCE(SUM((order_lines.unit_price_usd - COALESCE(order_lines.cost_usd, catalog_products.cost_usd)) * (order_lines.quantity - order_lines.returned_quantity)), 0) as profit'

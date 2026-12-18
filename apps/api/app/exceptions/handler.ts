@@ -60,6 +60,10 @@ import PedidoLineaNoEncontradaException from '#exceptions/pedido_linea_no_encont
 import LineaVentaInvalidaException from '#exceptions/linea_venta_invalida_exception'
 import PagoClienteExcedeSaldoException from '#exceptions/pago_cliente_excede_saldo_exception'
 import PagoProveedorExcedeSaldoException from '#exceptions/pago_proveedor_excede_saldo_exception'
+import TurnoNoAbiertoException from '#exceptions/turno_no_abierto_exception'
+import TurnoNoEncontradoException from '#exceptions/turno_no_encontrado_exception'
+import TurnoYaAbiertoException from '#exceptions/turno_ya_abierto_exception'
+import TurnoYaCerradoException from '#exceptions/turno_ya_cerrado_exception'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
   protected debug = !app.inProduction
@@ -332,6 +336,20 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       return ctx.response.status(TransicionInvalidaException.status).json({
         error: {
           code: TransicionInvalidaException.code,
+          message: error.message,
+        },
+      })
+    }
+
+    if (
+      error instanceof TurnoNoAbiertoException ||
+      error instanceof TurnoNoEncontradoException ||
+      error instanceof TurnoYaAbiertoException ||
+      error instanceof TurnoYaCerradoException
+    ) {
+      return ctx.response.status(error.status).json({
+        error: {
+          code: error.code,
           message: error.message,
         },
       })

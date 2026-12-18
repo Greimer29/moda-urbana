@@ -140,7 +140,10 @@ export default class ReportsController {
 
   async inventoryMovements({ request, params, serialize }: HttpContext) {
     const filters = await request.validateUsing(inventoryMovementsValidator)
-    const result = await this.inventoryService.listarMovimientos(Number(params.catalogProductId), filters)
+    const result = await this.inventoryService.listarMovimientos(
+      Number(params.catalogProductId),
+      filters
+    )
 
     return serialize({
       product: result.product,

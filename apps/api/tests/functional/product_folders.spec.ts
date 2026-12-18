@@ -107,7 +107,9 @@ test.group('Product folders', (group) => {
     all.assertStatus(200)
     assert.isAtLeast(all.body().data.catalog_products.length, 2)
     assert.ok(
-      all.body().data.catalog_products.some((p: { id: number }) => Number(p.id) === Number(productB.id))
+      all
+        .body()
+        .data.catalog_products.some((p: { id: number }) => Number(p.id) === Number(productB.id))
     )
   })
 
