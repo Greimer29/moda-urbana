@@ -25,7 +25,8 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
 
   @column({
     consume: consumePermissions,
-    prepare: (value: string[] | null) => (value === null ? null : JSON.stringify(value)),
+    prepare: (value: string[] | null | undefined) =>
+      value === null || value === undefined ? null : JSON.stringify(value),
   })
   declare permissions: string[] | null
 }
