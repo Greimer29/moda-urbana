@@ -1,5 +1,5 @@
 import { Loader2, Package, Pencil } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import {
@@ -56,18 +56,36 @@ export function InventoryWithoutCostDialog({
   const [editMaterial, setEditMaterial] = useState<Material | null>(null)
   const [editMaterialOpen, setEditMaterialOpen] = useState(false)
   const [loadingEditId, setLoadingEditId] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ filterKey: '', page: 1 })
+  const filterKey = JSON.stringify([
+    filters.search,
+    filters.category,
+    filters.activeOnly,
+    filters.lowStock,
+    filters.hideZero,
+    filters.sortBy,
+    filters.sortDir,
+  ])
+  const page = pagination.filterKey === filterKey ? pagination.page : 1
 
   const queryParams = useMemo(
     () => ({
-      ...inventoryFiltersToQueryParams({ ...filters, withoutCost: true, page: 1 }),
+      ...inventoryFiltersToQueryParams({ ...filters, withoutCost: true, page }),
       per_page: 200,
       without_cost: true,
     }),
-    [filters]
+    [filters, page]
   )
 
   const { data, isLoading, isError, error } = useInventoryReportQuery(queryParams)
   const products = data?.products ?? []
+  const meta = data?.meta
+
+  useEffect(() => {
+    if (meta && page > meta.last_page) {
+      setPagination({ filterKey, page: meta.last_page })
+    }
+  }, [filterKey, meta, page])
 
   async function handleEdit(item: InventoryReportProduct) {
     const key = `${itemKind(item)}-${item.product_id}`
@@ -255,6 +273,32 @@ export function InventoryWithoutCostDialog({
                 </div>
               </div>
             )}
+
+            {!isLoading && !isError && meta && meta.last_page > 1 ? (
+              <div className="mt-4 flex items-center justify-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={meta.current_page <= 1}
+                  onClick={() => setPagination({ filterKey, page: meta.current_page - 1 })}
+                >
+                  Anterior
+                </Button>
+                <span className={reportUi.muted}>
+                  Página {meta.current_page} de {meta.last_page}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={meta.current_page >= meta.last_page}
+                  onClick={() => setPagination({ filterKey, page: meta.current_page + 1 })}
+                >
+                  Siguiente
+                </Button>
+              </div>
+            ) : null}
           </div>
         </DialogContent>
       </Dialog>
