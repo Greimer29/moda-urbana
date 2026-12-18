@@ -108,7 +108,9 @@ export default class InventoryReportService {
   async listarSnapshot(filters: InventoryReportFilters = {}) {
     const products = await this.fetchProducts(filters)
     const stockMap = await this.stockService.calcularStockForProducts(products)
-    const sizesByProduct = await this.loadSizeLinesByProductId(products.map((item) => Number(item.id)))
+    const sizesByProduct = await this.loadSizeLinesByProductId(
+      products.map((item) => Number(item.id))
+    )
     const materials = await this.fetchMaterials(filters)
 
     let groups: InventoryReportProduct[] = []
@@ -189,7 +191,7 @@ export default class InventoryReportService {
   }
 
   private parseRegisteredCost(cost: string | null | undefined): number | null {
-    if (cost == null || String(cost).trim() === '') {
+    if (cost === null || cost === undefined || String(cost).trim() === '') {
       return null
     }
 
@@ -322,7 +324,7 @@ export default class InventoryReportService {
   }
 
   private sizeLabel(value: unknown): string | null {
-    if (value == null) {
+    if (value === null || value === undefined) {
       return null
     }
 
@@ -446,7 +448,7 @@ export default class InventoryReportService {
             row.reference_cost_usd ??
             row.referenceCostUsd ??
             null
-          return raw == null || String(raw).trim() === '' ? null : String(raw)
+          return raw === null || raw === undefined || String(raw).trim() === '' ? null : String(raw)
         })(),
         sale_unit: String(row.unit ?? 'UND'),
         category: MATERIAL_CATEGORY_LABELS[category] ?? category,
@@ -487,11 +489,7 @@ export default class InventoryReportService {
     })
   }
 
-  private resolvePeriod(filters: {
-    from?: string
-    to?: string
-    month?: string
-  }) {
+  private resolvePeriod(filters: { from?: string; to?: string; month?: string }) {
     if (filters.month) {
       const start = DateTime.fromISO(`${filters.month}-01`)
       return {

@@ -7,10 +7,7 @@ import {
 import type { HttpContext } from '@adonisjs/core/http'
 import type ProductFolder from '#models/product_folder'
 
-function serializeFolder(
-  folder: ProductFolder,
-  extras?: { products_count?: number }
-) {
+function serializeFolder(folder: ProductFolder, extras?: { products_count?: number }) {
   return {
     id: Number(folder.id),
     name: folder.name,
@@ -75,10 +72,7 @@ export default class ProductFoldersController {
 
   async addProduct({ params, request, serialize }: HttpContext) {
     const payload = await request.validateUsing(addProductToFolderValidator)
-    const item = await this.service.agregarProducto(
-      Number(params.id),
-      payload.catalog_product_id
-    )
+    const item = await this.service.agregarProducto(Number(params.id), payload.catalog_product_id)
 
     return serialize({
       product_folder_item: {

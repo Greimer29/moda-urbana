@@ -253,8 +253,9 @@ export default class CatalogProductService {
           salePriceUsd: input.sale_price_usd.toFixed(4),
           previousSalePriceUsd: null,
           costUsd: costUsd.toFixed(4),
-          stockQuantity: (
-            input.formula_id ? 0 : (stockFromSizes ?? input.stock_quantity ?? 0)
+          stockQuantity: (input.formula_id
+            ? 0
+            : (stockFromSizes ?? input.stock_quantity ?? 0)
           ).toFixed(3),
           minimumStock: (input.minimum_stock ?? 0).toFixed(3),
           active: input.active ?? true,
@@ -628,10 +629,7 @@ export default class CatalogProductService {
     }
   }
 
-  private async detachFromDraftOrders(
-    catalogProductId: number,
-    trx: TransactionClientContract
-  ) {
+  private async detachFromDraftOrders(catalogProductId: number, trx: TransactionClientContract) {
     const draftLines = await OrderLine.query({ client: trx })
       .where('catalogProductId', catalogProductId)
       .whereHas('order', (query) => {
@@ -679,10 +677,7 @@ export default class CatalogProductService {
     }
   }
 
-  private async assertNoPedidosActivos(
-    catalogProductId: number,
-    trx: TransactionClientContract
-  ) {
+  private async assertNoPedidosActivos(catalogProductId: number, trx: TransactionClientContract) {
     const activo = await OrderLine.query({ client: trx })
       .where('catalogProductId', catalogProductId)
       .whereHas('order', (query) => {

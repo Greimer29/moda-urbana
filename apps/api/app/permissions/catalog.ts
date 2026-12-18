@@ -124,9 +124,7 @@ function permissionList(values: string[] | string | null | undefined): string[] 
   return []
 }
 
-export function sanitizePermissions(
-  values: string[] | string | null | undefined
-): PermissionKey[] {
+export function sanitizePermissions(values: string[] | string | null | undefined): PermissionKey[] {
   return permissionList(values).filter(isValidPermission)
 }
 

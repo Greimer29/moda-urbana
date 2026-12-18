@@ -1,7 +1,4 @@
-import {
-  buildPriceAdjustmentNote,
-  mergeLineNotes,
-} from '#utils/price_adjustment_note'
+import { buildPriceAdjustmentNote, mergeLineNotes } from '#utils/price_adjustment_note'
 import { test } from '@japa/runner'
 
 test.group('price_adjustment_note', () => {

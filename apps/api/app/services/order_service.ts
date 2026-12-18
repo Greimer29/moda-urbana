@@ -43,10 +43,7 @@ import {
   type TransicionResult,
   resolverTransicion,
 } from '#services/order_state_machine'
-import {
-  buildPriceAdjustmentNote,
-  mergeLineNotes,
-} from '#utils/price_adjustment_note'
+import { buildPriceAdjustmentNote, mergeLineNotes } from '#utils/price_adjustment_note'
 import { nowInAppZone } from '#utils/app_timezone'
 import drive from '@adonisjs/drive/services/main'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
@@ -706,13 +703,7 @@ export default class OrderService {
         line.useTransaction(trx)
         await line.save()
 
-        await this.revertirStockProductoParcial(
-          Number(order.id),
-          line,
-          request.quantity,
-          trx,
-          note
-        )
+        await this.revertirStockProductoParcial(Number(order.id), line, request.quantity, trx, note)
 
         await this.revertirMaterialesLineaParcial(order, line, request.quantity, trx, note)
       }
@@ -1179,9 +1170,7 @@ export default class OrderService {
 
     const resolvedSize = await this.resolveLineSize(product, input, trx)
     const unitPrice =
-      input.unit_price_usd !== undefined
-        ? input.unit_price_usd.toFixed(4)
-        : product.salePriceUsd
+      input.unit_price_usd !== undefined ? input.unit_price_usd.toFixed(4) : product.salePriceUsd
     const subtotal = (input.quantity * Number(unitPrice)).toFixed(4)
 
     return OrderLine.create(

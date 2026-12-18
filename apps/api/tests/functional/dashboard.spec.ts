@@ -321,7 +321,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '24.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: order.id,
       catalogProductId: product.id,
@@ -374,7 +374,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '24.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: order.id,
       catalogProductId: product.id,
@@ -555,7 +555,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '10.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: orderAyer.id,
       catalogProductId: product.id,
@@ -610,7 +610,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '20.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: order.id,
       catalogProductId: product.id,
@@ -739,7 +739,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '60.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: cashOrder.id,
       catalogProductId: product.id,
@@ -835,7 +835,7 @@ test.group('Dashboard API', (group) => {
       totalPrice: '50.0000',
       confirmedAt: DateTime.now(),
       salesShiftId: Number(shift.id),
-      })
+    })
     await OrderLine.create({
       orderId: cashOrder.id,
       catalogProductId: product.id,
