@@ -105,7 +105,7 @@ test.group('Sales shifts API', (group) => {
     const response = await client
       .post(`/api/v1/orders/${order.id}/transition`)
       .loginAs(user)
-      .json({ status: 'DELIVERED', payment_type: 'CASH' })
+      .json({ new_status: 'DELIVERED', payment_type: 'CASH' })
 
     response.assertStatus(409)
     assert.equal(response.body().error.code, 'TURNO_NO_ABIERTO')
@@ -154,7 +154,7 @@ test.group('Sales shifts API', (group) => {
     const transition = await client
       .post(`/api/v1/orders/${order.id}/transition`)
       .loginAs(user)
-      .json({ status: 'DELIVERED', payment_type: 'CASH' })
+      .json({ new_status: 'DELIVERED', payment_type: 'CASH' })
 
     transition.assertStatus(200)
 
@@ -222,7 +222,7 @@ test.group('Sales shifts API', (group) => {
     const transition = await client
       .post(`/api/v1/orders/${order.id}/transition`)
       .loginAs(user)
-      .json({ status: 'DELIVERED', payment_type: 'CASH' })
+      .json({ new_status: 'DELIVERED', payment_type: 'CASH' })
 
     transition.assertStatus(200)
     await order.refresh()

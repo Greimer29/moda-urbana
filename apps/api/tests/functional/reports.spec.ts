@@ -44,6 +44,7 @@ async function resetDatabase() {
   await db.from('counters').delete()
   await db.from('suppliers').delete()
   await db.from('accounts').delete()
+  await db.from('sales_shifts').delete()
   await db.from('users').delete()
   await db.from('currencies').where('code', 'USD').update({
     rate_per_usd: '1.0000',

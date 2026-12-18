@@ -472,6 +472,7 @@ test.group('Dashboard API', (group) => {
     const user = await User.findByOrFail('email', TEST_EMAIL)
     const hoy = todayIsoDate()
 
+    await openShiftFor(user)
     await Currency.query().where('code', 'VES').update({ ratePerUsd: '40.0000' })
 
     const machine = await Machine.create({

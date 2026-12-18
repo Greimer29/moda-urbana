@@ -13,6 +13,7 @@ import Supplier from '#models/supplier'
 import User from '#models/user'
 import testUtils from '@adonisjs/core/services/test_utils'
 import db from '@adonisjs/lucid/services/db'
+import { ensureOpenSalesShift } from '#tests/helpers/ensure_open_sales_shift'
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 
@@ -36,6 +37,7 @@ async function resetDatabase() {
   await db.from('customers').delete()
   await db.from('counters').delete()
   await db.from('suppliers').delete()
+  await db.from('sales_shifts').delete()
   await db.from('users').delete()
 }
 
@@ -59,6 +61,8 @@ test.group('Ventas — material pendiente y compra', (group) => {
   group.each.setup(async () => {
     await resetDatabase()
     await seedAdminUser()
+    const user = await User.findByOrFail('email', TEST_EMAIL)
+    await ensureOpenSalesShift(user)
   })
 
   test('confirm purchase moves pending DRAFT order to IN_PRODUCTION when stock is enough', async ({
